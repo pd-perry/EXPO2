@@ -1,0 +1,37 @@
+# Robomimic state-observation experiments on NVIDIA GPUs.
+name: expo
+channels:
+    - defaults
+    - nvidia
+    - conda-forge
+dependencies:
+    - python=3.10
+    - pip
+    - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - jax[cuda12]==0.5.3
+      - flax==0.10.2
+      - optax==0.2.4
+      - chex==0.1.88
+      - tensorflow-probability==0.25.0
+      - numpy==1.26.4
+      - scipy==1.15.3
+      - orbax-checkpoint==0.11.1
+      - tensorstore==0.1.78
+      - etils==1.13.0
+      - gym==0.23.1
+      - robomimic @ git+https://github.com/ARISE-Initiative/robomimic@dde3a6e74886e0768cedf18f8f9c813d47d31ebd
+      # Original simulator source plus its one-line Python 3.10 import fix.
+      - robosuite @ git+https://github.com/ARISE-Initiative/robosuite@aeec87157dbde50bc8a746acde14a3b345a6213b
+      - mujoco==2.3.2
+      - numba==0.67.0
+      - llvmlite==0.49.0
+      - torch==2.4.1+cpu
+      - torchvision==0.19.1+cpu
+      - opencv-python==4.11.0.86
+      - h5py==3.16.0
+      - absl-py==2.5.0
+      - ml-collections==1.1.0
+      - tqdm==4.66.5
+      - wandb==0.29.0
+      - cloudpickle==3.1.2
