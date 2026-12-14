@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://arxiv.org/pdf/2612.09497"><strong>Paper</strong></a>
   &nbsp;·&nbsp;
-  <a href="https://word-downloadable-ended-handy.trycloudflare.com/"><strong>Project Page</strong></a>
+  <a href="https://pd-perry.github.io/EXPO2/"><strong>Project Page</strong></a>
 </p>
 
 EXPO2 improves expressive policies with independent edit–critic pairs and a
