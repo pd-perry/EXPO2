@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EXPO2 trains several edit policies, each with its own critic ensemble, and scores each set's nominee by the critics of all sets, enabling a stronger improvement step for expressive-policy RL.">
+  <title>EXPO2: Performant Expressive Policy RL that Works Out of the Box</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="expo-ft.css">
+  <link rel="stylesheet" href="assets/katex/katex.min.css">
+  <link rel="stylesheet" href="project.css">
+  <script src="assets/katex/katex.min.js" defer></script>
+  <script src="assets/katex/contrib/auto-render.min.js" defer></script>
+  <script src="project.js" defer></script>
+</head>
+<body>
+<nav class="nav" id="nav" aria-label="Sections">
+  <div class="nav-inner">
+    <a class="nav-logo" href="#top">EXPO2</a>
+    <div class="nav-links">
+      <a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+<header class="hero" id="top">
+  <div class="container">
+    <h1 class="title"><span class="title-row"><span class="title-brand">EXPO2</span>: Performant Expressive Policy RL</span> <span class="title-row">that Works Out of the Box</span></h1>
+    <div class="authors"><span class="author">Perry Dong</span><span class="author">Kevin On</span><span class="author">Junik Bae</span><span class="author">Dorsa Sadigh</span><span class="author">Chelsea Finn</span></div>
+    <div class="affiliations">Stanford University</div>
+    <div class="links">
+      <a class="link-btn" href="https://arxiv.org/pdf/2612.09497" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Paper</a>
+      <a class="link-btn" href="https://arxiv.org/abs/2612.09497" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4h16v16H4zM9 4v16M9 9h11"/></svg>arXiv</a>
+      <a class="link-btn" href="https://github.com/pd-perry/EXPO2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6"/></svg>Code</a>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="section overview" id="overview" aria-label="Overview">
+    <div class="container">
+      <figure class="paper-figure teaser-figure">
+        <a href="assets/overview.svg" target="_blank" rel="noopener" aria-label="Open EXPO and EXPO2 overview at full resolution"><img src="assets/overview.svg" width="1020" height="369" alt="EXPO trains one edit policy against all critics, so it exploits their shared errors. EXPO2 trains each edit policy with its own critic ensemble, and a nominee must also be valued highly by the other sets’ critics. Right: normalized return averaged over 10 tasks."></a>
+      </figure>
+    </div>
+    <div class="container narrow">
+      <div class="section-head overview-lead"><h2 class="section-title">Overview</h2></div>
+      <p class="lead">We introduce EXPO2, a performant expressive policy RL algorithm that works out of the box. EXPO2 builds on EXPO, which substantially improves stability and sample efficiency by training the base policy with a supervised objective and using a separate lightweight policy to edit its actions toward higher value.</p>
+      <p class="lead">We view EXPO as alternating between <strong>an improvement step, which searches for better actions, and an amortization step, which absorbs them into the expressive policy.</strong> Amortization is supervised and keeps training stable, but it can only be as good as the actions it imitates, so performance is determined by the improvement step.</p>
+      <p class="lead">That step, however, relies on the critic’s value estimates, which are prone to errors such as overestimation bias, and <strong>a stronger improvement step is more likely to exploit the errors in critic learning</strong>. Because a single edit policy is trained against every critic in the ensemble, the critics’ errors are correlated, and the edit policy can exploit them all at once.</p>
+      <p class="lead"><strong>EXPO2 trains several edit policies on top of a single base policy, each with its own critic ensemble.</strong></p>
+      <ol class="method-points">
+        <li><strong>Train each set independently.</strong> Each critic ensemble and its edit policy are trained only against each other, so a critic ensemble never bootstraps through, and is never maximized by, another set’s edit policy.</li>
+        <li><strong>Nominate within each set.</strong> Each set nominates its best action according to its own critics.</li>
+        <li><strong>Score nominees by all critics.</strong> Each nominee is scored by its minimum value across all sets’ critics, and the highest-scoring action is executed.</li>
+      </ol>
+      <p class="lead">Because each executed action must also be valued highly by critics that did not propose it, selection is less able to exploit any single critic’s errors, enabling a stronger improvement step. Across 10 challenging sparse-reward tasks, EXPO2 is 1.9× more sample efficient than EXPO and 2.9× more sample efficient than the next strongest prior method. EXPO2 also learns more effectively from limited data, is far less sensitive to key hyperparameters, and works out of the box across all tasks.</p>
+    </div>
+  </section>
+  <section class="section" id="method">
+    <div class="container narrow">
+      <div class="section-head"><h2 class="section-title">Method</h2></div>
+    </div>
+    <div class="container">
+      <figure class="paper-figure method-figure">
+        <a href="assets/method.svg" target="_blank" rel="noopener" aria-label="Open the EXPO2 method diagram at full resolution"><img src="assets/method.svg" width="1054" height="567" loading="lazy" alt="Overview of EXPO2. Top: the base policy proposes N actions, each edit–critic set nominates its best candidate under its own critics, and the nominee scored highest by all critics is executed. Bottom: the base policy is trained with a supervised loss, and each edit policy and its critic ensemble are trained only against each other."></a>
+      </figure>
+    </div>
+    <div class="container narrow">
+      <div class="procedure">
+        <p>EXPO2 learns \(K\) edit policies on top of a single base policy, each paired with its own critic ensemble. The following steps describe how they select an action and learn from the resulting transition.</p>
+        <h3>Action selection</h3>
+        <ol class="procedure-steps">
+          <li><strong>Propose.</strong> The base policy proposes \(N\) actions, which are shared across sets.</li>
+          <li><strong>For each edit–critic set \(k = 1, \ldots, K\):</strong>
+            <ol class="pair-steps">
+              <li><strong>Edit.</strong> Edit policy \(k\) edits each base action, producing \(N\) edited actions.</li>
+              <li><strong>Select by own critics.</strong> Each set of edit policy and critics selects its own highest value action.</li>
+            </ol>
+          </li>
+          <li><strong>Select by all critics.</strong> All critics are used to evaluate the remaining actions and the highest-value candidate is executed.</li>
+        </ol>
+        <h3>Training</h3>
+        <ul class="method-points">
+          <li><strong>Edit–critic sets.</strong> Each critic ensemble and its edit policy are trained only against each other: the critics are trained with TD learning on targets computed from their own edit policy’s candidates, and the edit policy maximizes its own critics.</li>
+          <li><strong>Base policy (amortization).</strong> The base policy is trained with a supervised loss to imitate the data in the replay buffer, whose online entries are the executed actions.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="results">
+    <div class="container narrow">
+      <div class="section-head"><h2 class="section-title">Results</h2></div>
+    </div>
+    <section class="results-subsection" id="comparison">
+    <div class="container narrow">
+      <div class="section-head"><h3 class="results-subtitle">How Does EXPO2 Compare to Prior Methods?</h3></div>
+      <p class="lead"><strong>Online RL with offline data, without offline pretraining.</strong> EXPO2 matches or exceeds the best baseline on all 10 tasks and consistently outperforms EXPO, the strongest prior method. EXPO2 reaches EXPO’s final average performance in roughly half the environment steps on both domains.</p>
+    </div>
+    <div class="container">
+      <figure class="paper-figure">
+        <a href="assets/baseline-comparison.png" target="_blank" rel="noopener" aria-label="Open the full baseline comparison"><img width="3292" height="2324" src="assets/baseline-comparison.png" loading="lazy" alt="Learning curves for EXPO2, EXPO, RLPD, FQL, IDQL, QAM, OGPO, and GSBR on ten tasks, with OCBench and Robomimic averages."></a>
+      </figure>
+    </div>
+  </section>
+  <section class="results-subsection" id="ablations">
+    <div class="container narrow"><div class="section-head"><h3 class="results-subtitle">Which Components Matter?</h3></div></div>
+    <div class="container">
+      <article class="study"><div class="study-text"><p><strong>How important is cross-critic selection?</strong> Scoring nominees by their own critic or by a single critic ensemble removes most of the benefit of independent sets; own score performs worst, close to EXPO early in training. Independent sets improve performance only when combined with cross-critic selection, which ensures that every nominee is judged by critics it was not trained to exploit.</p></div><figure class="paper-figure"><a href="assets/selection-ablation.png" target="_blank" rel="noopener" aria-label="Open the selection ablation"><img width="3292" height="892" src="assets/selection-ablation.png" loading="lazy" alt="EXPO2 compared with Own Score, Single Critic Ensemble, and EXPO across three tasks and their average."></a></figure></article>
+      <article class="study"><div class="study-text"><p><strong>Does a larger critic ensemble or more edits help?</strong> With a single edit policy, increasing the ensemble from 10 to 30 critics, matching the total number of critics in EXPO2, and increasing the number of edits do not improve performance. Because a single edit policy is trained against every critic in the ensemble, their errors remain correlated and can be exploited together. Adding more edit policies does not resolve this when they share the same critic ensemble.</p></div><figure class="paper-figure"><a href="assets/1edit-ablation.png" target="_blank" rel="noopener" aria-label="Open the critic ensemble ablation"><img width="3292" height="960" src="assets/1edit-ablation.png" loading="lazy" alt="Comparison of one edit policy with 10 critics, 30 critics, extra edits, and three edit policies with shared critics."></a></figure></article>
+      <article class="study"><div class="study-text"><p><strong>How does the number of edit–critic sets affect performance?</strong> Performance improves consistently from one to three sets, most clearly on switch-3x3 and switch-4x4, and saturates beyond three. All variants outperform EXPO. A small number of independent sets captures most of the benefit, so we use \(K = 3\) in all experiments as a balance between performance and training cost.</p></div><figure class="paper-figure"><a href="assets/editor-count-ablation.png" target="_blank" rel="noopener" aria-label="Open the number of edit policies ablation"><img width="3292" height="892" src="assets/editor-count-ablation.png" loading="lazy" alt="EXPO2 with one, two, three, and five edit policies, compared with EXPO."></a></figure></article>
+      <article class="study"><div class="study-text"><p><strong>How much does the flow edit help?</strong> With a single edit policy, the one-step flow edit improves average performance over the Gaussian edit, with the largest gain on hanoi-single, and performs comparably on the switch tasks. The more expressive flow edit accounts for part of the performance gain, but not all of it: with the same flow edit, three edit–critic sets outperform a single set.</p></div><figure class="paper-figure"><a href="assets/gaussian-vs-flow.png" target="_blank" rel="noopener" aria-label="Open the Gaussian versus flow comparison"><img width="3292" height="892" src="assets/gaussian-vs-flow.png" loading="lazy" alt="One Gaussian edit policy versus one one-step flow edit policy across switch-3x3, switch-4x4, hanoi-single, and their average."></a></figure></article>
+    </div>
+  </section>
+  <section class="results-subsection" id="data-tuning">
+    <div class="container narrow"><div class="section-head"><h3 class="results-subtitle">What Does EXPO2 Improve over EXPO?</h3></div><p class="lead">Beyond improvements in overall sample efficiency and performance, we examine two additional axes where EXPO2 improves upon EXPO.</p></div>
+    <div class="container">
+      <article class="study">
+        <div class="study-text"><p><strong>EXPO2 learns more effectively from limited data.</strong> The performance difference between EXPO2 and EXPO is larger with smaller datasets. On switch-3x3 with only 100 demonstrations, EXPO2 reaches nearly 100% success, while EXPO learns to roughly 85%. As the dataset grows, both methods approach 100% success, and EXPO2 retains a small advantage in sample efficiency.</p></div>
+        <figure class="paper-figure"><a href="assets/dataset-size-final.png" target="_blank" rel="noopener" aria-label="Open the dataset size comparison"><img width="3292" height="2324" src="assets/dataset-size-final.png" loading="lazy" alt="EXPO2 and EXPO learning curves across four OCBench tasks and three offline dataset sizes."></a></figure>
+      </article>
+      <article class="study">
+        <div class="study-text"><p><strong>EXPO2 is less sensitive to hyperparameters.</strong> The edit scale \(\beta\) and the number of sampled actions \(N\) are important hyperparameters for EXPO and EXPO2. EXPO2 is substantially less sensitive than EXPO to both on the switch tasks, and comparable on chamber-easy, achieving high performance out of the box without tuning.</p></div>
+        <figure class="paper-figure sensitivity"><a href="assets/hyperparam-sensitivity.png" target="_blank" rel="noopener" aria-label="Open the hyperparameter sensitivity comparison"><img width="2512" height="1468" src="assets/hyperparam-sensitivity.png" loading="lazy" alt="Standard deviation across edit scales and action sample counts at five training checkpoints for EXPO2 and EXPO."></a><figcaption>Standard deviation of the normalized return across (a) edit scales and (b) numbers of sampled actions \(N\), after averaging over seeds, measured at five points in training (pp: percentage points). Lower is less sensitive.</figcaption></figure>
+      </article>
+    </div>
+  </section>
+  </section>
+  <section class="section" id="bibtex"><div class="container narrow"><div class="section-head"><h2 class="section-title">BibTeX</h2></div><div class="code-wrap"><button class="copy-btn" type="button" id="copy-bibtex">Copy</button><pre class="code" id="bibtex-code">@misc{dong2026expo2,
+      title={EXPO2: Performant Expressive Policy RL That Works Out of the Box},
+      author={Perry Dong and Kevin On and Junik Bae and Dorsa Sadigh and Chelsea Finn},
+      year={2026},
+      eprint={2612.09497},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2612.09497},
+}</pre></div></div></section>
+</main>
+</body>
+</html>
